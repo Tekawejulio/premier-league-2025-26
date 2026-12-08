@@ -11,6 +11,65 @@ colonnes = ["Date", "HomeTeam", "AwayTeam", "FTHG", "FTAG", "FTR",
 df = pd.read_csv("data/E0.csv", usecols=colonnes)
 df["Date"] = pd.to_datetime(df["Date"], dayfirst=True)
 
-print(df.shape)
-print(df.info())
-print(df.head())
+df = df.rename(columns={
+    "HomeTeam": "equipe_dom",
+    "AwayTeam": "equipe_ext",
+    "FTHG": "buts_dom",
+    "FTAG": "buts_ext",
+    "FTR": "resultat",
+    "HTHG": "buts_mt_dom",
+    "HTAG": "buts_mt_ext",
+    "HTR": "resultat_mt",
+    "Referee": "arbitre",
+    "HS": "tirs_dom",
+    "AS": "tirs_ext",
+    "HST": "cadres_dom",
+    "AST": "cadres_ext",
+    "HF": "fautes_dom",
+    "AF": "fautes_ext",
+    "HC": "corners_dom",
+    "AC": "corners_ext",
+    "HY": "jaunes_dom",
+    "AY": "jaunes_ext",
+    "HR": "rouges_dom",
+    "AR": "rouges_ext",
+})
+
+print(df.columns)
+
+#print(df.shape)
+#print(df.info())
+#print(df.head())
+print(df.columns)
+
+print("Doublons :", df.duplicated().sum())
+print(df["equipe_dom"].value_counts())
+print(len(df[(df["buts_dom"] > df["buts_ext"]) & (df["resultat"] != "H")]))
+print(len(df[(df["buts_dom"] == df["buts_ext"]) & (df["resultat"] != "D")]))
+print(len(df[(df["buts_dom"] < df["buts_ext"]) & (df["resultat"] != "A")]))
+
+print(df["resultat"].value_counts())
+print(df["resultat"].value_counts(normalize=True) * 100)
+
+sns.countplot(data=df, x="resultat", order=["H", "D", "A"])
+plt.title("Résultats des matchs de Premier League 2025-26")
+plt.xlabel("Résultat (H = domicile, D = nul, A = extérieur)")
+plt.ylabel("Nombre de matchs")
+plt.savefig("images/resultats.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+df["buts_total"] = df["buts_dom"] + df["buts_ext"]
+
+print("Buts par match :", df["buts_total"].mean())
+print("Buts à domicile :", df["buts_dom"].mean())
+print("Buts à l'extérieur :", df["buts_ext"].mean())
+
+sns.countplot(data=df, x="buts_total")
+plt.title("Nombre de buts par match, Premier League 2025-26")
+plt.xlabel("Buts dans le match")
+plt.ylabel("Nombre de matchs")
+plt.savefig("images/buts_par_match.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+colonnes_affichees = ["Date", "equipe_dom", "equipe_ext", "buts_dom", "buts_ext", "buts_total"]
+print(df[colonnes_affichees].sort_values("buts_total", ascending=False).head())
