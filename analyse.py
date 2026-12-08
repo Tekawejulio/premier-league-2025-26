@@ -73,3 +73,19 @@ plt.show()
 
 colonnes_affichees = ["Date", "equipe_dom", "equipe_ext", "buts_dom", "buts_ext", "buts_total"]
 print(df[colonnes_affichees].sort_values("buts_total", ascending=False).head())
+
+df["diff_tirs"] = df["tirs_dom"] - df["tirs_ext"]
+
+print(df.groupby("resultat")[["tirs_dom", "tirs_ext", "cadres_dom", "cadres_ext"]].mean())
+
+sns.boxplot(data=df, x="resultat", y="diff_tirs", order=["H", "D", "A"])
+plt.title("Écart de tirs (domicile - extérieur) selon le résultat")
+plt.xlabel("Résultat (H = domicile, D = nul, A = extérieur)")
+plt.ylabel("Tirs à domicile moins tirs à l'extérieur")
+plt.savefig("images/ecart_tirs_resultat.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+
+plus_de_tirs_dom = df[df["tirs_dom"] > df["tirs_ext"]]
+print(len(plus_de_tirs_dom))
+print(plus_de_tirs_dom["resultat"].value_counts(normalize=True) * 100)
