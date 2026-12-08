@@ -87,28 +87,11 @@ Limites
 Une seule saison : les écarts observés (avantage du domicile, mener à la mi-temps, cartons) ne prouvent pas une tendance stable.
 L'analyse est descriptive : elle montre des liens, pas des causes.
 Les moyennes par arbitre reposent sur peu de matchs et n'ont pas été interprétées.
+
+
 Technologies
 Python 3.13
 pandas
 matplotlib
 seaborn
-Lancer le projet
-bash
-git clone https://github.com/Tekawejulio/premier-league-2025-26.git
-cd premier-league-2025-26
-python -m venv .venv
-.venv\Scripts\activate        # Windows
-pip install -r requirements.txt
-python analyse.py
-Structure du dépôt
-premier-league-2025-26/
-├── data/
-│   └── E0.csv
-├── images/
-├── analyse.py
-├── requirements.txt
-├── .gitignore
-└── README.md
-Auteur
 
-Julio Nephyl Tekawe Chendjou - GitHub · LinkedIn
