@@ -95,3 +95,22 @@ pandas
 matplotlib
 seaborn
 
+Lancer le projet 
+
+git clone https://github.com/Tekawejulio/premier-league-2025-26.git
+cd premier-league-2025-26
+python -m venv .venv
+.venv\Scripts\activate        # Windows
+pip install -r requirements.txt
+python analyse.py
+
+Structure du dépôt
+
+premier-league-2025-26/
+├── data/
+│   └── E0.csv
+├── images/
+├── analyse.py
+├── requirements.txt
+├── .gitignore
+└── README.md
