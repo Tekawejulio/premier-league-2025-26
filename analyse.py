@@ -179,3 +179,42 @@ menait_ext = df[df["resultat_mt"] == "A"]
 print(len(menait_ext))
 print(menait_ext["resultat"].value_counts())
 print(menait_ext["resultat"].value_counts(normalize=True) * 100)
+
+jaunes = (df.groupby("equipe_dom")["jaunes_dom"].sum()
+          + df.groupby("equipe_ext")["jaunes_ext"].sum())
+rouges = (df.groupby("equipe_dom")["rouges_dom"].sum()
+          + df.groupby("equipe_ext")["rouges_ext"].sum())
+fautes = (df.groupby("equipe_dom")["fautes_dom"].sum()
+          + df.groupby("equipe_ext")["fautes_ext"].sum())
+
+discipline = pd.DataFrame({"jaunes": jaunes, "rouges": rouges, "fautes": fautes})
+discipline = discipline.sort_values("jaunes", ascending=False)
+discipline = discipline.reset_index(names="equipe")
+print(discipline)
+print(discipline[["jaunes", "rouges", "fautes"]].sum())
+
+plt.figure(figsize=(8, 7))
+sns.barplot(data=discipline, x="jaunes", y="equipe")
+plt.title("Cartons jaunes par équipe, Premier League 2025-26")
+plt.xlabel("Cartons jaunes")
+plt.ylabel("Équipe")
+plt.savefig("images/cartons_par_equipe.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+df["jaunes_total"] = df["jaunes_dom"] + df["jaunes_ext"]
+df["fautes_total"] = df["fautes_dom"] + df["fautes_ext"]
+
+arbitres = df.groupby("arbitre").agg(
+    matchs=("arbitre", "size"),
+    jaunes_par_match=("jaunes_total", "mean"),
+    fautes_par_match=("fautes_total", "mean"),
+)
+arbitres = arbitres[arbitres["matchs"] >= 10].sort_values("jaunes_par_match", ascending=False)
+print(arbitres)
+
+print("Jaunes à domicile par match :", df["jaunes_dom"].mean())
+print("Jaunes à l'extérieur par match :", df["jaunes_ext"].mean())
+print("Rouges à domicile :", df["rouges_dom"].sum())
+print("Rouges à l'extérieur :", df["rouges_ext"].sum())
+print("Fautes à domicile par match :", df["fautes_dom"].mean())
+print("Fautes à l'extérieur par match :", df["fautes_ext"].mean())
