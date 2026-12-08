@@ -89,3 +89,59 @@ plt.show()
 plus_de_tirs_dom = df[df["tirs_dom"] > df["tirs_ext"]]
 print(len(plus_de_tirs_dom))
 print(plus_de_tirs_dom["resultat"].value_counts(normalize=True) * 100)
+
+plus_de_tirs_ext = df[df["tirs_ext"] > df["tirs_dom"]]
+print(len(plus_de_tirs_ext))
+print(plus_de_tirs_ext["resultat"].value_counts(normalize=True) * 100)
+
+plus_de_cadres_dom = df[df["cadres_dom"] > df["cadres_ext"]]
+print(len(plus_de_cadres_dom))
+print(plus_de_cadres_dom["resultat"].value_counts(normalize=True) * 100)
+
+plus_de_cadres_ext = df[df["cadres_ext"] > df["cadres_dom"]]
+print(len(plus_de_cadres_ext))
+print(plus_de_cadres_ext["resultat"].value_counts(normalize=True) * 100)
+
+
+df["pts_dom"] = df["resultat"].map({"H": 3, "D": 1, "A": 0})
+df["pts_ext"] = df["resultat"].map({"H": 0, "D": 1, "A": 3})
+
+points = (df.groupby("equipe_dom")["pts_dom"].sum()
+          + df.groupby("equipe_ext")["pts_ext"].sum())
+
+buts_pour = (df.groupby("equipe_dom")["buts_dom"].sum()
+             + df.groupby("equipe_ext")["buts_ext"].sum())
+buts_contre = (df.groupby("equipe_dom")["buts_ext"].sum()
+               + df.groupby("equipe_ext")["buts_dom"].sum())
+
+victoires = (df[df["resultat"] == "H"].groupby("equipe_dom").size()
+             .add(df[df["resultat"] == "A"].groupby("equipe_ext").size(), fill_value=0))
+nuls = (df[df["resultat"] == "D"].groupby("equipe_dom").size()
+        .add(df[df["resultat"] == "D"].groupby("equipe_ext").size(), fill_value=0))
+defaites = (df[df["resultat"] == "A"].groupby("equipe_dom").size()
+            .add(df[df["resultat"] == "H"].groupby("equipe_ext").size(), fill_value=0))
+
+classement = pd.DataFrame({
+    "V": victoires,
+    "N": nuls,
+    "D": defaites,
+    "buts_pour": buts_pour,
+    "buts_contre": buts_contre,
+    "points": points,
+}).astype(int)
+
+classement["diff"] = classement["buts_pour"] - classement["buts_contre"]
+classement = classement.sort_values(["points", "diff", "buts_pour"], ascending=False)
+classement = classement.reset_index(names="equipe")
+classement.index = classement.index + 1
+
+print(classement)
+print("Total des points :", classement["points"].sum())
+
+plt.figure(figsize=(8, 7))
+sns.barplot(data=classement, x="points", y="equipe")
+plt.title("Classement reconstruit, Premier League 2025-26")
+plt.xlabel("Points")
+plt.ylabel("Équipe")
+plt.savefig("images/classement.png", dpi=150, bbox_inches="tight")
+plt.show()
