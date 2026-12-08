@@ -145,3 +145,37 @@ plt.xlabel("Points")
 plt.ylabel("Équipe")
 plt.savefig("images/classement.png", dpi=150, bbox_inches="tight")
 plt.show()
+tableau = pd.crosstab(df["resultat_mt"], df["resultat"])
+print(tableau)
+print(pd.crosstab(df["resultat_mt"], df["resultat"], normalize="index") * 100)
+
+sns.heatmap(tableau, annot=True, fmt="d", cmap="Blues")
+plt.title("Résultat à la mi-temps et résultat final")
+plt.xlabel("Résultat final")
+plt.ylabel("Résultat à la mi-temps")
+plt.savefig("images/mi_temps_fin_match.png", dpi=150, bbox_inches="tight")
+plt.show()
+
+df["change"] = df["resultat_mt"] != df["resultat"]
+print(df["change"].sum())
+print(df["change"].mean() * 100)
+buts_1re = (df["buts_mt_dom"] + df["buts_mt_ext"]).sum()
+buts_total = (df["buts_dom"] + df["buts_ext"]).sum()
+buts_2e = buts_total - buts_1re
+print("1re période :", buts_1re, " 2e période :", buts_2e)
+
+retournements = df[((df["resultat_mt"] == "H") & (df["resultat"] == "A"))
+                   | ((df["resultat_mt"] == "A") & (df["resultat"] == "H"))]
+print(len(retournements))
+print(retournements[["Date", "equipe_dom", "equipe_ext",
+                     "buts_mt_dom", "buts_mt_ext", "buts_dom", "buts_ext"]])
+
+menait_dom = df[df["resultat_mt"] == "H"]
+print(len(menait_dom))
+print(menait_dom["resultat"].value_counts())
+print(menait_dom["resultat"].value_counts(normalize=True) * 100)
+
+menait_ext = df[df["resultat_mt"] == "A"]
+print(len(menait_ext))
+print(menait_ext["resultat"].value_counts())
+print(menait_ext["resultat"].value_counts(normalize=True) * 100)
